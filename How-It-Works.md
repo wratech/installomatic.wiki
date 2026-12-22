@@ -57,6 +57,9 @@ the **target**. So an app with no ARM64 build gets x64 on ARM64, and isn't swapp
 If any of the label's processes are running, the device is skipped with **exit 2**, rather than
 replacing files under a running app. `-CloseRunning` closes them instead.
 
+A label can refuse a change its vendor doesn't support, such as moving Citrix to ARM64
+without a restart. The run then says why, changes nothing and exits 1.
+
 ## 7. Download and verify
 
 The installer is downloaded to a new temp folder and checked before it runs:
@@ -80,6 +83,10 @@ entry's `QuietUninstallString`. It waits up to 5 minutes for the old exe to disa
 The installer runs silently (MSI `/qn /norestart`, NSIS `/S`, Inno `/VERYSILENT ...`, or the
 label's switches). Then the run passes only if the exe on disk is the **target architecture** and
 **at least the latest version**. Installer exit codes are reported but don't decide the result.
+
+It waits up to 45 minutes for the installer itself, not for anything the installer leaves running,
+then up to 5 minutes for the app to appear. An installer still going after 45 minutes is an error; it
+is left running and its temp files are kept.
 
 On success the swap marker is removed. If the install failed after an uninstall, the output says
 so in capitals: the device may now have no copy of the app. The next run reinstalls it even

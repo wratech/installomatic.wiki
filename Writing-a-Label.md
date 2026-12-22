@@ -18,7 +18,7 @@ allowed is the `Latest` scriptblock of a `vendor` source, and that should be sma
     DisplayName  = '^Example App'              # regex on the uninstall entry's DisplayName
     Exclude      = 'Plugin|Add-in'             # optional regex: entries to ignore
     Exe          = @('{InstallDir}\example.exe', '{ProgramFiles}\Example\example.exe')
-    VersionField = 'ProductVersion'            # ProductVersion | FileVersion | FileParts
+    VersionField = 'ProductVersion'            # ProductVersion | FileVersion | FileParts | DisplayVersion
   }
 
   Installer     = @{ Type = 'msi'; Args = '' } # msi | nsis | inno | exe (exe needs Args)
@@ -42,9 +42,10 @@ allowed is the `Latest` scriptblock of a `vendor` source, and that should be sma
 | `Detect.DisplayName` | yes | Regex. First matching entry wins (non-system entries first). |
 | `Detect.Exclude` | no | Regex of entries to skip. |
 | `Detect.Exe` | yes | Candidate paths, first that exists wins. Tokens: `{InstallDir}` (from the entry: `InstallLocation`, else `DisplayIcon`'s folder, else the uninstaller's folder), `{ProgramFiles}` (always the 64-bit one), `{ProgramFilesX86}`. Wildcards allowed (newest match wins), e.g. a version in a folder name. |
-| `Detect.VersionField` | no | `ProductVersion` (default), `FileVersion`, or `FileParts` (the four numbers of the binary version). |
+| `Detect.VersionField` | no | `ProductVersion` (default), `FileVersion`, `FileParts` (the four numbers of the binary version), or `DisplayVersion` (the uninstall entry's version, for suites whose exes have their own version numbers). |
 | `Installer.Type` | yes | `msi` (`/qn /norestart`), `nsis` (`/S`), `inno` (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-`), `exe` (only `Args`). |
 | `Installer.Args` | no | Extra switches (MSI properties, etc.). Required for `exe`. |
+| `Block` | no | Scriptblock given the planned action, the installed app and the target architecture. Return a reason to refuse that change (e.g. Citrix can't move to ARM64 without a restart). The run then changes nothing and exits 1. |
 | `Installer.TrustServedVersion` | no | MSI only: judge against the downloaded MSI's ProductVersion (for unversioned download URLs). |
 | `Uninstall` | no | Used for swaps when the entry isn't an MSI. `Command` + `Args`, or `UseUninstallString = $true` + extra `Args`. Otherwise `QuietUninstallString` is used. |
 | `Publisher` | one of | Regex on the signing certificate's subject. Strongly preferred. |
